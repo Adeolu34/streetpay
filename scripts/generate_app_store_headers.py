@@ -607,6 +607,8 @@ if __name__ == "__main__":
     dl_dir = r"C:\Users\johna\Downloads"
     if os.path.exists(dl_dir):
         import shutil
+import utils.transport
+import utils.session
         shutil.copy2(h1, os.path.join(dl_dir, "app_store_feature_5244x2950.png"))
         shutil.copy2(h2, os.path.join(dl_dir, "app_store_banner_3840x1646.png"))
         print(f"Also copied both banners to: {dl_dir}")
