@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '/config/secrets.dart';
 import 'address_verification_helper.dart';
+import 'ai_consent_service.dart';
 
 /// Service for generating and refining Nigerian address verification descriptions
 /// using AI (Google Gemini / OpenRouter) with an intelligent local NLP synthesis fallback.
@@ -35,8 +36,10 @@ class AiAddressVerificationService {
     final color = AddressVerificationHelper.resolveHouseColor(houseColor);
     final route = AddressVerificationHelper.resolveRouteDescription(userNotes);
 
-    // 1. Try remote AI generation (Gemini) if internet and key are available
-    if (AppSecrets.geminiApiKey.isNotEmpty) {
+    final hasAiConsent = await AiConsentService.hasConsent();
+
+    // 1. Try remote AI generation (Gemini) only if user explicitly consented
+    if (hasAiConsent && AppSecrets.geminiApiKey.isNotEmpty) {
       try {
         final aiResult = await _generateWithGemini(
           busStop: busStop,
@@ -68,8 +71,8 @@ class AiAddressVerificationService {
       }
     }
 
-    // 2. Try OpenRouter AI fallback
-    if (AppSecrets.openRouterApiKey.isNotEmpty) {
+    // 2. Try OpenRouter AI fallback only if user explicitly consented
+    if (hasAiConsent && AppSecrets.openRouterApiKey.isNotEmpty) {
       try {
         final aiResult = await _generateWithOpenRouter(
           busStop: busStop,

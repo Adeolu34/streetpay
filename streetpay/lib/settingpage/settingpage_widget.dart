@@ -9,6 +9,7 @@ import 'package:local_auth/local_auth.dart';
 import 'package:provider/provider.dart';
 import '/custom_code/actions/getupdatestatus.dart';
 import '/custom_code/widgets/force_update_overlay.dart';
+import '/components/privacy_policy_sheet.dart';
 import 'settingpage_model.dart';
 export 'settingpage_model.dart';
 
@@ -606,6 +607,7 @@ class _SettingpageWidgetState extends State<SettingpageWidget> {
                           subtitle: 'Read how we handle your data',
                           iconBgColor: const Color(0xFFE8F5E9),
                           iconColor: const Color(0xFF388E3C),
+                          onTap: () => showPrivacyPolicySheet(context),
                         ),
                       ],
                     ),

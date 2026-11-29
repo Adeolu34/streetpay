@@ -23,6 +23,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '/config/secrets.dart';
+import '/services/ai_consent_service.dart';
 
 class Chattt extends StatefulWidget {
   const Chattt({
@@ -703,8 +704,19 @@ class _ChatttState extends State<Chattt> {
                                     // Immediately refresh messages after sending
                                     await _loadMessages();
 
-                                    // Fire Gemini AI response (unawaited — runs in background)
-                                    _sendGeminiResponse();
+                                    // Ask explicit permission before sharing chat text with Gemini AI
+                                    if (mounted) {
+                                      final consented =
+                                          await AiConsentService.ensureConsent(
+                                        context,
+                                        featureName: 'AI Support Assistant',
+                                        dataDescription:
+                                            'the support chat messages you type in this conversation',
+                                      );
+                                      if (consented) {
+                                        _sendGeminiResponse();
+                                      }
+                                    }
                                   } else {
                                     // Show error message if failed
                                     final errorMsg =
