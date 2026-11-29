@@ -150,14 +150,10 @@ class _PinCodeSetupWidgetState extends State<PinCodeSetupWidget> {
           );
         } else {
           context.pushNamed(
-            FaceverifyWidget.routeName,
+            ChangepasswordWidget.routeName,
             queryParameters: {
               'phone': serializeParam(
                 functions.removecode(widget.phoneNumber),
-                ParamType.String,
-              ),
-              'registerwith': serializeParam(
-                widget.registerwith,
                 ParamType.String,
               ),
             }.withoutNulls,

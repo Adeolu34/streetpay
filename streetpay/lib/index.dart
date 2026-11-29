@@ -96,7 +96,6 @@ export '/publicoffer/createoffer/createoffer_widget.dart'
 export '/publicoffer/offerdetail/offerdetail_widget.dart'
     show OfferdetailWidget;
 export '/consentfield/consentfield_widget.dart' show ConsentfieldWidget;
-export '/faceverify/faceverify_widget.dart' show FaceverifyWidget;
 export '/pages/profile/empty_profileface/empty_profileface_widget.dart'
     show EmptyProfilefaceWidget;
 export '/streetpool/fundsharing/fundsharing_widget.dart' show FundsharingWidget;

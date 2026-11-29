@@ -424,18 +424,10 @@ class _PremiumconsentWidgetState extends State<PremiumconsentWidget> {
                     FFButtonWidget(
                       onPressed: () async {
                         context.pushNamed(
-                          FaceverifyWidget.routeName,
+                          ChangepasswordWidget.routeName,
                           queryParameters: {
                             'phone': serializeParam(
                               widget.phone,
-                              ParamType.String,
-                            ),
-                            'registerwith': serializeParam(
-                              _model.radioButtonValue,
-                              ParamType.String,
-                            ),
-                            'cardnumber': serializeParam(
-                              _model.textController.text,
                               ParamType.String,
                             ),
                           }.withoutNulls,

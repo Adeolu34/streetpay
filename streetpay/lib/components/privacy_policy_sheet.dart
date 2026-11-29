@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Displays the StreetPay Privacy Policy inside the app, including explicit
-/// disclosures for Face Data (Guideline 2.1 / 5.1.1) and Third-Party AI
-/// Services (Guidelines 5.1.1(i) & 5.1.2(i)).
+/// Displays the StreetPay Privacy Policy inside the app.
 Future<void> showPrivacyPolicySheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -60,26 +58,19 @@ Future<void> showPrivacyPolicySheet(BuildContext context) {
                     children: [
                       _section(
                         '1. Information We Collect',
-                        'Street-Friendly Unified Services Limited ("StreetPay") collects personal and financial information you provide when creating and verifying a wallet account, including your full name, phone number, email address, date of birth, BVN/NIN verification identifiers, transaction records, and device identifiers.',
+                        'Street-Friendly Unified Services Limited ("StreetPay") collects only the personal and financial information needed to provide regulated wallet and payment services, including your full name, phone number, email address, date of birth, BVN/NIN verification identifiers, transaction records, and device identifiers.',
                       ),
                       _section(
-                        '2. Face Data Collection, Use, Sharing & Retention',
-                        'When you complete KYC identity verification or PIN/password recovery, StreetPay captures a live 2D selfie photograph using your device camera. StreetPay does not extract or store TrueDepth or ARKit facial geometry meshes.\n\n'
-                        '• Use: Your selfie photo is used solely to match your identity against your government-issued ID (BVN/NIN) for fraud prevention and regulatory KYC compliance.\n'
-                        '• Sharing & Storage: The selfie is transmitted over encrypted HTTPS to StreetPay\'s secure backend (api.mypingapi.com) and our licensed Nigerian banking/KYC partner (9Payment Service Bank - 9PSB) strictly for identity verification. It is never sold or shared for advertising.\n'
-                        '• Retention & Deletion: Verification images are retained only as long as necessary to satisfy Central Bank of Nigeria (CBN) AML/KYC regulatory recordkeeping obligations, or deleted upon verified account closure request via support@streetpayng.com.\n'
-                        '• Face ID / Touch ID: Optional biometric sign-in uses Apple\'s native on-device authentication; StreetPay never receives or stores your Face ID biometric template.',
+                        '2. How We Use & Share Information',
+                        'Your information is used strictly to process payments, verify your identity under Central Bank of Nigeria (CBN) KYC regulations through our licensed banking partner (9Payment Service Bank - 9PSB), prevent fraud, and provide customer support. StreetPay does not collect facial geometry/face data and does not share your personal data with third-party AI services.',
                       ),
                       _section(
-                        '3. Third-Party AI Services & User Consent',
-                        'StreetPay offers optional AI-powered customer support chat and KYC address description formatting. Before sending any data to a third-party AI provider, StreetPay discloses what data will be sent, identifies the recipient, and asks for your explicit opt-in permission.\n\n'
-                        '• Data Sent: Only the support chat text you enter (for Live Support AI) or address landmark details (for KYC address formatting). Passwords, PINs, BVN/NIN, and financial credentials are never sent.\n'
-                        '• Recipients: Google LLC (Google Gemini AI) and OpenRouter (address formatting fallback). Both providers are contractually required to provide equal or greater data protection.\n'
-                        '• Your Choice: If you decline, no data is sent to third-party AI providers; support messages go to human agents and address descriptions are generated locally on your device.',
+                        '3. On-Device Biometric Authentication',
+                        'Optional Face ID or Touch ID sign-in uses Apple\'s native on-device authentication. StreetPay never accesses, collects, or stores your biometric or facial data.',
                       ),
                       _section(
-                        '4. Contact & Data Deletion',
-                        'To request access, correction, or deletion of your personal or face verification data, contact support@streetpayng.com or complaints@streetpayng.com.',
+                        '4. Data Retention & Deletion',
+                        'Account and transaction records are retained only as required by CBN financial recordkeeping laws, or deleted upon verified account closure request at support@streetpayng.com or complaints@streetpayng.com.',
                       ),
                     ],
                   ),
@@ -120,4 +111,3 @@ Widget _section(String title, String body) {
     ),
   );
 }
-

@@ -125,16 +125,21 @@ class _TransactionHistoryWidgetState extends State<TransactionHistoryWidget> {
 
   Future<void> _rebuildEntries() async {
     List<Map<String, dynamic>> local = const [];
-    try {
-      local = await LocalVaultService.getTransactions(limit: 200);
-    } catch (_) {}
-    // Only keep unsynced local items that fall inside the visible range.
-    final start = _from.millisecondsSinceEpoch;
-    final end = _dateOnly(_to).add(const Duration(days: 1)).millisecondsSinceEpoch;
-    local = local.where((t) {
-      final ts = (t['timestamp'] as int?) ?? 0;
-      return ts >= start && ts < end;
-    }).toList();
+    // Use authoritative server history whenever available so local storage
+    // records never duplicate server entries or double-count totals.
+    // Only fall back to LocalVaultService when server returned no records.
+    if (_server.isEmpty) {
+      try {
+        local = await LocalVaultService.getTransactions(limit: 200);
+      } catch (_) {}
+      final start = _from.millisecondsSinceEpoch;
+      final end =
+          _dateOnly(_to).add(const Duration(days: 1)).millisecondsSinceEpoch;
+      local = local.where((t) {
+        final ts = (t['timestamp'] as int?) ?? 0;
+        return ts >= start && ts < end;
+      }).toList();
+    }
 
     final entries = TransactionHistoryService.merge(_server, local);
     if (!mounted) return;

@@ -838,24 +838,6 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           ),
         ),
         FFRoute(
-          name: FaceverifyWidget.routeName,
-          path: FaceverifyWidget.routePath,
-          builder: (context, params) => FaceverifyWidget(
-            phone: params.getParam(
-              'phone',
-              ParamType.String,
-            ),
-            registerwith: params.getParam(
-              'registerwith',
-              ParamType.String,
-            ),
-            cardnumber: params.getParam(
-              'cardnumber',
-              ParamType.String,
-            ),
-          ),
-        ),
-        FFRoute(
           name: EmptyProfilefaceWidget.routeName,
           path: EmptyProfilefaceWidget.routePath,
           builder: (context, params) => EmptyProfilefaceWidget(

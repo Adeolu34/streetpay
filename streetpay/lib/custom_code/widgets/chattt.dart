@@ -20,10 +20,6 @@ import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'dart:async';
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import '/config/secrets.dart';
-import '/services/ai_consent_service.dart';
 
 class Chattt extends StatefulWidget {
   const Chattt({
@@ -40,8 +36,6 @@ class Chattt extends StatefulWidget {
 }
 
 class _ChatttState extends State<Chattt> {
-  static const _geminiApiKey = AppSecrets.geminiApiKey;
-
   List<dynamic> _messages = [];
   bool _isLoading = true;
   bool _isAgentTyping = false;
@@ -143,122 +137,6 @@ class _ChatttState extends State<Chattt> {
           _isLoading = false;
         });
       }
-    }
-  }
-
-  Future<void> _sendGeminiResponse() async {
-    if (!mounted) return;
-    setState(() => _isAgentTyping = true);
-    _scrollToBottom(smooth: true);
-
-    try {
-      // Build conversation history (last 12 messages for context)
-      final contextMessages = _messages.length > 12
-          ? _messages.sublist(_messages.length - 12)
-          : List<dynamic>.from(_messages);
-
-      final rawHistory = <Map<String, dynamic>>[];
-      for (final msg in contextMessages) {
-        final sender = getJsonField(msg, r'''$.Sender''')?.toString() ?? '';
-        final text = getJsonField(msg, r'''$.MessageText''')?.toString() ?? '';
-        if (text.trim().isEmpty) continue;
-        final role = sender == 'Agent' ? 'model' : 'user';
-        rawHistory.add({'role': role, 'text': text.trim()});
-      }
-
-      if (rawHistory.isEmpty) return;
-
-      // Gemini requires strictly alternating user/model turns.
-      // Merge consecutive same-role messages into one.
-      final merged = <Map<String, dynamic>>[];
-      for (final turn in rawHistory) {
-        if (merged.isNotEmpty && merged.last['role'] == turn['role']) {
-          merged.last['text'] = '${merged.last['text']}\n${turn['text']}';
-        } else {
-          merged.add(Map<String, dynamic>.from(turn));
-        }
-      }
-
-      // Gemini must start with a user turn
-      if (merged.first['role'] != 'user') merged.removeAt(0);
-      if (merged.isEmpty) return;
-
-      // Gemini must end with a user turn
-      if (merged.last['role'] != 'user') return;
-
-      final contents = merged
-          .map((t) => {
-                'role': t['role'],
-                'parts': [
-                  {'text': t['text']}
-                ]
-              })
-          .toList();
-
-      const systemPrompt =
-          'You are a helpful and friendly customer support agent for StreetPay, '
-          'a Nigerian fintech platform for payments and transfers. '
-          'Help users with account issues, payments, transfers, and troubleshooting. '
-          'Be concise, professional, and empathetic. '
-          'If unsure about something specific to StreetPay, advise the user to contact support directly.';
-
-      final requestBody = jsonEncode({
-        'system_instruction': {
-          'parts': [
-            {'text': systemPrompt}
-          ]
-        },
-        'contents': contents,
-        'generationConfig': {'maxOutputTokens': 300, 'temperature': 0.7},
-      });
-
-      final geminiResponse = await http
-          .post(
-            Uri.parse(
-                'https://generativelanguage.googleapis.com/v1beta/models/${AppSecrets.geminiModel}:generateContent?key=$_geminiApiKey'),
-            headers: {'Content-Type': 'application/json'},
-            body: requestBody,
-          )
-          .timeout(const Duration(seconds: 25));
-
-      if (geminiResponse.statusCode == 200) {
-        final data = jsonDecode(geminiResponse.body) as Map<String, dynamic>;
-        final aiText = data['candidates']?[0]?['content']?['parts']?[0]
-            ?['text'] as String?;
-
-        if (aiText != null && aiText.trim().isNotEmpty) {
-          await SendmessageCall.call(
-            accessToken: FFAppState().bsptoken,
-            tempid: FFAppState().deviceid,
-            messagetext: aiText.trim(),
-            sender: 'Agent',
-            messagetype: 'Message',
-            regphone: FFAppState().phonenumber,
-          );
-          await _loadMessages();
-        }
-      } else {
-        final errorBody = geminiResponse.body;
-        debugPrint('Gemini ${geminiResponse.statusCode}: $errorBody');
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('Agent error (${geminiResponse.statusCode}) — please try again'),
-            backgroundColor: Colors.orange,
-            duration: Duration(seconds: 4),
-          ));
-        }
-      }
-    } catch (e) {
-      debugPrint('_sendGeminiResponse error: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Agent unavailable: ${e.toString()}'),
-          backgroundColor: Colors.orange,
-          duration: Duration(seconds: 4),
-        ));
-      }
-    } finally {
-      if (mounted) setState(() => _isAgentTyping = false);
     }
   }
 
@@ -703,20 +581,6 @@ class _ChatttState extends State<Chattt> {
 
                                     // Immediately refresh messages after sending
                                     await _loadMessages();
-
-                                    // Ask explicit permission before sharing chat text with Gemini AI
-                                    if (mounted) {
-                                      final consented =
-                                          await AiConsentService.ensureConsent(
-                                        context,
-                                        featureName: 'AI Support Assistant',
-                                        dataDescription:
-                                            'the support chat messages you type in this conversation',
-                                      );
-                                      if (consented) {
-                                        _sendGeminiResponse();
-                                      }
-                                    }
                                   } else {
                                     // Show error message if failed
                                     final errorMsg =
