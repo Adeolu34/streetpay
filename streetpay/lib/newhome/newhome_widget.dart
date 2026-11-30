@@ -1100,41 +1100,38 @@ class _NewhomeWidgetState extends State<NewhomeWidget>
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  children: [
-                                    Text(
-                                      'AVAILABLE BALANCE',
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 11.0,
-                                        fontWeight: FontWeight.w800,
-                                        color: const Color(0xFF8FB3A0),
-                                        letterSpacing: 0.9,
-                                      ),
-                                    ),
-                                    const Spacer(),
-                                    Material(
-                                      color: Colors.transparent,
-                                      child: InkWell(
-                                        onTap: () {
-                                          HapticFeedback.lightImpact();
-                                          safeSetState(() {
-                                            FFAppState().show = !_showBalance;
-                                          });
-                                        },
-                                        borderRadius: BorderRadius.circular(20.0),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(10.0),
-                                          child: Icon(
-                                            _showBalance
-                                                ? Icons.visibility_outlined
-                                                : Icons.visibility_off_outlined,
-                                            color: const Color(0xFF8FB3A0),
-                                            size: 22.0,
-                                          ),
+                                GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () {
+                                    HapticFeedback.lightImpact();
+                                    safeSetState(() {
+                                      FFAppState().show = !_showBalance;
+                                    });
+                                  },
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        'AVAILABLE BALANCE',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 11.0,
+                                          fontWeight: FontWeight.w800,
+                                          color: const Color(0xFF8FB3A0),
+                                          letterSpacing: 0.9,
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                      const Spacer(),
+                                      Container(
+                                        padding: const EdgeInsets.all(12.0),
+                                        child: Icon(
+                                          _showBalance
+                                              ? Icons.visibility_outlined
+                                              : Icons.visibility_off_outlined,
+                                          color: const Color(0xFF8FB3A0),
+                                          size: 24.0,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                                 const SizedBox(height: 6.0),
                                 GestureDetector(
@@ -1334,8 +1331,16 @@ class _NewhomeWidgetState extends State<NewhomeWidget>
                                       ),
                                     ),
                                 ] else ...[
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 4.0, bottom: 2.0),
+                                  GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onTap: () {
+                                      HapticFeedback.lightImpact();
+                                      safeSetState(() {
+                                        FFAppState().show = true;
+                                      });
+                                    },
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(top: 4.0, bottom: 2.0),
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
                                       decoration: BoxDecoration(
@@ -1366,6 +1371,7 @@ class _NewhomeWidgetState extends State<NewhomeWidget>
                                         ],
                                       ),
                                     ),
+                                  ),
                                   ),
                                 ],
                                 const SizedBox(height: 8.0),
